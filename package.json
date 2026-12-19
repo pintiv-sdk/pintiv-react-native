@@ -1,0 +1,96 @@
+{
+  "name": "@pintiv/react-native",
+  "version": "0.1.0",
+  "description": "pintiv's React Native SDK: visual feedback for React Native and Expo apps, over pintiv's iOS SDK (Android comes in the next version).",
+  "license": "Apache-2.0",
+  "author": "pintiv <support@pintiv.com>",
+  "homepage": "https://pintiv.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pintiv-sdk/pintiv-react-native.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pintiv-sdk/pintiv-react-native/issues",
+    "email": "support@pintiv.com"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "feedback",
+    "visual-feedback",
+    "bug-report",
+    "screenshot",
+    "pintiv"
+  ],
+  "main": "./lib/module/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/index.d.ts",
+  "source": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/typescript/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./lib/module/index.js"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "lib/module",
+    "lib/typescript",
+    "plugin/build",
+    "app.plugin.js",
+    "ios",
+    "android/build.gradle",
+    "android/gradle.properties",
+    "android/src",
+    "PintivReactNative.podspec",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "!**/__tests__",
+    "!**/.*"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19.4"
+  },
+  "peerDependencies": {
+    "react": ">=19.1.0",
+    "react-native": ">=0.81.0"
+  },
+  "codegenConfig": {
+    "name": "PintivReactNativeSpec",
+    "type": "all",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "dev.pintiv.reactnative"
+    },
+    "ios": {
+      "modulesProvider": {
+        "Pintiv": "PintivModule"
+      },
+      "componentProvider": {
+        "PintivMaskView": "PintivMaskViewComponentView"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node build.mts"
+  },
+  "devDependencies": {
+    "@expo/config-plugins": "58.0.14",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "typescript": "6.0.3"
+  }
+}

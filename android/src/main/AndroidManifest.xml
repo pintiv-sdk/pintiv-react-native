@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing of its own: pintiv's Android SDK declares what it needs (its sign-in activity, unexported). -->
+<manifest />

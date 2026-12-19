@@ -1,0 +1,61 @@
+// The Android half of @pintiv/react-native: a React Native library module (Turbo Module and Fabric
+// view, codegen from src/specs) over pintiv's Android SDK, com.pintiv:pintiv from Maven Central, at
+// the version gradle.properties pins.
+buildscript {
+    ext.pintivSafeExtGet = { String prop, fallback ->
+        rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+    }
+}
+
+apply plugin: "com.android.library"
+// Kotlin: built into the Android Gradle plugin from 9 on, unless the app opts out (Expo SDK 58's template
+// sets android.builtInKotlin=false); before 9, or opted out, the Kotlin Android plugin.
+def pintivAgpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger()
+if (pintivAgpMajor < 9 || findProperty("android.builtInKotlin")?.toString() == "false") {
+    apply plugin: "org.jetbrains.kotlin.android"
+}
+apply plugin: "com.facebook.react"
+
+def pintivAndroidVersion = project.properties["PintivReactNative_pintivVersion"]
+
+android {
+    namespace "dev.pintiv.reactnative"
+    compileSdkVersion pintivSafeExtGet("compileSdkVersion", 36)
+
+    defaultConfig {
+        // pintiv's Android SDK and React Native both start at Android 7 (API 24).
+        minSdkVersion pintivSafeExtGet("minSdkVersion", 24)
+        targetSdkVersion pintivSafeExtGet("targetSdkVersion", 36)
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += ["src/main/java", "src/main/kotlin"]
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    google()
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    implementation "com.pintiv:pintiv:${pintivAndroidVersion}"
+}
+
+react {
+    jsRootDir = file("../src/specs")
+    libraryName = "PintivReactNativeSpec"
+    codegenJavaPackageName = "dev.pintiv.reactnative"
+}

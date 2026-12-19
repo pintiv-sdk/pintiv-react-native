@@ -1,0 +1,9 @@
+pintiv React Native SDK
+Copyright 2026 pintiv
+
+This product includes software developed by pintiv, licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+It has no runtime dependency of its own. In an app it works with pintiv's iOS SDK
+(https://github.com/pintiv-sdk/pintiv-ios) and pintiv's Android SDK (com.pintiv:pintiv), each
+licensed under the Apache License, Version 2.0, with their own NOTICE files.
