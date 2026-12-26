@@ -1,7 +1,7 @@
 {
   "name": "@pintiv/react-native",
-  "version": "0.1.0",
-  "description": "pintiv's React Native SDK: visual feedback for React Native and Expo apps, over pintiv's iOS SDK (Android comes in the next version).",
+  "version": "0.2.0",
+  "description": "pintiv's React Native SDK: visual feedback for React Native and Expo apps, over pintiv's iOS and Android SDKs.",
   "license": "Apache-2.0",
   "author": "pintiv <support@pintiv.com>",
   "homepage": "https://pintiv.com/docs",

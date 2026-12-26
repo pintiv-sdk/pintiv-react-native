@@ -95,6 +95,13 @@ export type NativeEventProperties = {
   updates?: boolean | null;
   on?: boolean | null;
   placementNamed?: boolean | null;
+  sample?: CodegenTypes.Int32 | null;
+  size?: CodegenTypes.Int32 | null;
+  target?: string | null;
+  filters?: ReadonlyArray<string> | null;
+  answer?: string | null;
+  /** `pinModeScrolled`: `x` (across) or `y` (up and down). */
+  axis?: string | null;
 };
 
 /** One native event: `PintivEvent`'s counted name (`opened`, `pinPlaced`, …) and its properties. */
@@ -113,6 +120,8 @@ export interface Spec extends TurboModule {
   /** iOS `showsFloatingButton`, Android `isFloatingButtonEnabled`. */
   setFloatingButtonEnabled(enabled: boolean): void;
   setEnabled(enabled: boolean): void;
+  /** iOS and Android `holdsPrompts`. */
+  setHoldsPrompts(held: boolean): void;
   setTheme(theme: NativeTheme): void;
   /** `Pintiv.tour.anchor(view)`, held weakly; -1 clears it. */
   tourAnchor(tag: CodegenTypes.Int32): void;

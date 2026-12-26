@@ -224,6 +224,13 @@ static BOOL PNTVRNIsDebuggingOverlayContainer(UIView *view)
   });
 }
 
+- (void)setHoldsPrompts:(BOOL)held
+{
+  PNTVRNGuard(@"setHoldsPrompts", ^{
+    [PintivRNBridge setHoldsPrompts:held];
+  });
+}
+
 - (void)setTheme:(JS::NativePintiv::NativeTheme &)theme
 {
   PNTVRNGuard(@"setTheme", ^{

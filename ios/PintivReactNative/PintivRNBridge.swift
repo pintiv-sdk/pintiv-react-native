@@ -85,6 +85,11 @@ public final class PintivRNBridge: NSObject {
         Pintiv.isEnabled = enabled
     }
 
+    /// `holdsPrompts`: memory only, false at each launch; it can be set before `configure`.
+    @objc public static func setHoldsPrompts(_ held: Bool) {
+        Pintiv.holdsPrompts = held
+    }
+
     /// The theme's colors as 32-bit ARGB (`processColor`'s), by name; a name left out keeps the
     /// default. `screenshotDim` from 0 to 1.
     @objc public static func setTheme(colors: [String: NSNumber], screenshotDim: NSNumber?) {
@@ -124,7 +129,7 @@ public final class PintivRNBridge: NSObject {
     }
 
     @objc public static func setScreen(_ name: String?) {
-        Pintiv.screen = name
+        Pintiv.setNavigationScreen(name)
     }
 
     @objc public static func identify(_ token: String?) {
@@ -180,6 +185,9 @@ public final class PintivRNBridge: NSObject {
         return eventOwner === owner
     }
 
+    /// The most filter labels passed on in one event (the SDK names five).
+    static let maxFilters = 20
+
     /// The properties the event has (counts and short labels only), by the spec's names.
     static func dictionary(_ p: PintivEventProperties) -> [String: Any] {
         var out: [String: Any] = [:]
@@ -209,6 +217,22 @@ public final class PintivRNBridge: NSObject {
         put("updates", p.updates)
         put("on", p.on)
         put("placementNamed", p.placementNamed)
+        put("sample", p.sample)
+        put("size", p.size)
+        put("target", p.target)
+        put("filters", p.filters.map { Array($0.prefix(maxFilters)) })
+        put("answer", reflected("answer", of: p))
+        put("axis", reflected("axis", of: p))
         return out
+    }
+
+    /// A label property read by name: `answer` (`reporterAskAnswered`, "Is this fixed for you?") and `axis`
+    /// came after 0.7.0, which this half once built against; 0.9.1, its minimum now, has both, so this is a
+    /// leftover that still works. Nil when the SDK doesn't have it or the event doesn't set it.
+    static func reflected(_ name: String, of subject: Any) -> String? {
+        for child in Mirror(reflecting: subject).children where child.label == name {
+            return child.value as? String
+        }
+        return nil
     }
 }

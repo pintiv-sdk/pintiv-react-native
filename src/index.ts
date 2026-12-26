@@ -14,12 +14,15 @@ export type {
 } from './Pintiv';
 export { PintivMask } from './PintivMask';
 export type { PintivMaskProps } from './PintivMask';
+export { PintivModal } from './PintivModal';
+export type { PintivModalProps } from './PintivModal';
 export type { PintivViewRef } from './refs';
 export type {
   PintivEvent,
   PintivEventListener,
   PintivEventName,
   PintivEventProperties,
+  PintivReporterAskAnswer,
   PintivSubscription,
 } from './events';
 export { trackScreens, usePintivExpoRouterScreens, usePintivScreenTracking } from './screens';

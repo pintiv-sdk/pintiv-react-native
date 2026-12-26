@@ -5,6 +5,7 @@
  * call does nothing. Values are checked and bounded here before they cross to native code; a value
  * of the wrong type is dropped (a development bundle warns, without the value).
  */
+import { rememberScreen } from './screenState';
 import { processColor } from 'react-native';
 import type { ColorValue } from 'react-native';
 import { addEventListener } from './events';
@@ -184,6 +185,11 @@ function setEnabled(enabled: boolean): void {
   callNative('setEnabled', (m) => m.setEnabled(enabled));
 }
 
+function setHoldsPrompts(held: boolean): void {
+  if (typeof held !== 'boolean') return debugWarn('setHoldsPrompts needs true or false; ignored.');
+  callNative('setHoldsPrompts', (m) => m.setHoldsPrompts(held));
+}
+
 /** A color as a signed 32-bit ARGB integer, or null (left out, or not a color React Native knows). */
 function argb(value: unknown): number | null {
   if (value === undefined || value === null) return null;
@@ -221,6 +227,7 @@ function excludeScreens(names: readonly string[]): void {
 
 function setScreen(name: string | null): void {
   const kept = screenName(name);
+  rememberScreen(kept);
   callNative('setScreen', (m) => m.setScreen(kept));
 }
 
@@ -293,6 +300,12 @@ export interface PintivApi {
   setFloatingButtonEnabled(enabled: boolean): void;
   /** False turns pintiv off: feedback does nothing, the floating button hides, nothing saved is sent. True by default. */
   setEnabled(enabled: boolean): void;
+  /**
+   * True holds what pintiv shows on its own ("Is this fixed for you?", the where-to-find tip, the screenshot feedback
+   * prompt, the "saved feedback sent" pill) around a purchase or onboarding screen; false lets go. What the person opens still
+   * opens. False by default, for this launch only (never kept); it can be set before `configure`.
+   */
+  setHoldsPrompts(held: boolean): void;
   /** pintiv's colors, from the next open. */
   setTheme(theme: PintivTheme): void;
   readonly tour: PintivTour;
@@ -322,6 +335,7 @@ export const Pintiv: PintivApi = {
   pointOut,
   setFloatingButtonEnabled,
   setEnabled,
+  setHoldsPrompts,
   setTheme,
   tour,
   excludeScreens,

@@ -8,9 +8,9 @@
  * iOS URL scheme) when `returnUrlScheme` is given, and always the backup exclusion of the native
  * Android SDK's `pintiv_sdk.xml`. Nothing else. See transforms.ts for each change.
  *
- * This version is iOS only (its Android half comes in the next version): the plugin changes nothing
- * in android/ and warns nothing about it, so prebuild passes and the app declares no activity it
- * doesn't have. `ANDROID_NATIVE` turns the Android changes on with the Android half.
+ * With the Android half, the Android changes are on (`ANDROID_NATIVE`): the
+ * intent filter routes the return URL to the Android SDK's `PintivAuthRedirectActivity`, which the
+ * app now has. Without it (0.1.0, iOS only), the plugin changed nothing in android/.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,10 +45,10 @@ function configPlugins(): ConfigPlugins {
 const PACKAGE = '@pintiv/react-native';
 
 /**
- * Whether this version has its Android half (a native module in android/src/main). False: 0.1.0 is
- * iOS only, so the plugin leaves android/ as it is. A test checks it agrees with android/src/main.
+ * Whether this version has its Android half (a native module in android/src/main): true from
+ * the version after 0.1.0. A test checks it agrees with android/src/main.
  */
-export const ANDROID_NATIVE = false;
+export const ANDROID_NATIVE = true;
 
 /** The plugin, with its Android changes (`android` true) or without them. */
 export const createWithPintiv = (android: boolean): ConfigPlugin<PintivPluginOptions | void> => (config, options) => {
@@ -115,6 +115,6 @@ export const createWithPintiv = (android: boolean): ConfigPlugin<PintivPluginOpt
   return config;
 };
 
-const pkg = { name: PACKAGE, version: '0.1.0' };
+const pkg = { name: PACKAGE, version: '0.2.0' };
 
 export default configPlugins().createRunOncePlugin(createWithPintiv(ANDROID_NATIVE), pkg.name, pkg.version);

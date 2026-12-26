@@ -6,8 +6,9 @@ require "json"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 # The pintiv iOS SDK this version wraps: up to the next minor version, as pintiv's iOS README advises.
+# 0.9.1 (0.9.0 was the first release with `holdsPrompts`, which the module sets).
 # ios/Package.swift pins the same version.
-pintiv_ios_version = "0.6.0"
+pintiv_ios_version = "0.9.1"
 
 Pod::Spec.new do |s|
   s.name         = "PintivReactNative"

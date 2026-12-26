@@ -15,7 +15,7 @@ let package = Package(
     ],
     dependencies: [
         // pintiv's iOS SDK, up to the next minor version (PintivReactNative.podspec pins the same).
-        .package(url: "https://github.com/pintiv-sdk/pintiv-ios", .upToNextMinor(from: "0.6.0")),
+        .package(url: "https://github.com/pintiv-sdk/pintiv-ios", .upToNextMinor(from: "0.9.1")),
     ],
     targets: [
         .target(

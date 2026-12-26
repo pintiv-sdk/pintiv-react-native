@@ -5,19 +5,16 @@ on a screenshot of the app (with private views masked), draw on it if they like,
 comment. pintiv delivers it to your team.
 
 `@pintiv/react-native` is a thin layer over pintiv's
-[iOS SDK](https://github.com/pintiv-sdk/pintiv-ios) (and, from the next version, its
-[Android SDK](https://central.sonatype.com/artifact/com.pintiv/pintiv)): every screen, capture,
+[iOS SDK](https://github.com/pintiv-sdk/pintiv-ios) and
+[Android SDK](https://central.sonatype.com/artifact/com.pintiv/pintiv): every screen, capture,
 mask, pin, offline report and dashboard setting comes from them, and nothing of pintiv's is drawn in
 JavaScript. Your app gets each new native feature when this package moves to that native version.
 
-- **0.1.0 is iOS only.** Android comes in the next version. Until then, on Android the package
-  installs and the app builds as it did: autolinking leaves the package out (it has no Android module
-  yet), every `Pintiv` call does nothing and logs nothing (no throw, no warning), `<PintivMask>`
-  renders a plain `View` with its children, and the Expo config plugin changes nothing in `android/`.
-  The Android parts of this README apply from the version with Android.
+- **One install covers iOS and Android:** iOS 15.1 or later and Android 7 (API 24) or later. The
+  same JavaScript API runs pintiv's iOS SDK on iPhone and its Android SDK on Android.
 - React Native 0.81 or later, with the New Architecture (a Turbo Module and a Fabric view): Expo
   SDK 54 (React Native 0.81) and later, and bare React Native apps on 0.81 and later.
-- iOS 15.1 or later (and, from the version with Android, Android 7 (API 24) or later): React Native's own minimums. An Expo SDK's
+- iOS 15.1 or later and Android 7 (API 24) or later: React Native's own minimums. An Expo SDK's
   template may ask for more (Expo SDK 57 and 58 start new apps at iOS 16.4).
 - Expo: a config plugin, for `npx expo prebuild` and development builds. **Expo Go isn't
   supported: use a development build.**
@@ -39,8 +36,9 @@ isn't loaded until the app is rebuilt.
   through React Native's `spm_dependency`: nothing comes from CocoaPods trunk. With React Native's
   opt-in Swift Package Manager linking (`npx react-native spm`), the package's own
   `ios/Package.swift` is used instead.
-- **Android:** nothing in 0.1.0 (see above). From the version with Android, pintiv's Android SDK,
+- **Android:** autolinking adds the package's Android module, and pintiv's Android SDK,
   `com.pintiv:pintiv`, comes from Maven Central, which every new React Native app already lists.
+  The app's `minSdkVersion` must be 24 or later (React Native's own default).
 - **Linking:** CocoaPods' default static linking works, also on React Native 0.81 (Expo SDK 54): no
   `use_frameworks!` or `USE_FRAMEWORKS` is needed for pintiv.
 
@@ -62,8 +60,7 @@ pintiv's dashboard (see "Sign-in for updates" below):
 ```
 
 Then make a development build: `npx expo run:ios`, `npx expo run:android`, or EAS Build. The plugin
-runs at `npx expo prebuild` and adds only (in 0.1.0, the iOS URL type alone: it changes nothing in
-`android/` until the version with Android):
+runs at `npx expo prebuild` and adds only:
 
 - the sign-in return URL: on iOS, `com.example.app` as one of the app's URL types; on Android, the
   intent filter that routes `com.example.app://pintiv-auth` to pintiv's `PintivAuthRedirectActivity`;
@@ -98,6 +95,16 @@ Pintiv.configure({ projectKey: 'pk_test_…' });
 | `usageAnalytics` | pintiv's anonymous counts of its own feedback flow. On by default. |
 
 `configure` stores the settings and returns at once: no capture, no request and no file in the call.
+Before anyone opens feedback, the native SDKs still do a little, off the main thread, as their
+READMEs' "Configure" sections say: they listen for a shake and a system screenshot (the triggers
+the project can turn on in the dashboard; one may ask for the project's settings), send feedback
+saved offline once the app has been active 3 seconds, check the project's settings about once a day
+for "Where users may get stuck" (while `usageAnalytics` is on), check them for "Is this fixed for
+you?" (only for an install that sent feedback, a person the app identified or, on iOS, someone
+signed in to pintiv: on iOS once the app has been active 3 seconds, at most every 15 minutes; on Android about 5 seconds into each session), and
+show the intro tour's tips and the floating button when they're on. On Android, while the app is in
+the foreground, pintiv also waits on the server's signal that the dashboard's settings changed. No screenshot is taken but the
+screenshot feedback prompt's small masked thumbnail, kept in memory.
 To pick the server per build, read it from your own build config (for example
 `apiHost: __DEV__ ? 'staging' : 'production'`, each with its own project's key).
 
@@ -138,6 +145,7 @@ it apart; without one the button follows the default.
 ```tsx
 Pintiv.setFloatingButtonEnabled(true);          // pintiv's draggable button on every screen; off by default
 Pintiv.setEnabled(false);                       // turns pintiv off: feedback does nothing, nothing saved is sent
+Pintiv.setHoldsPrompts(true);                   // pintiv shows nothing on its own (see "Choose when pintiv may ask")
 Pintiv.setTheme({ primary: '#006A60' });        // pintiv's colors, from the next open
 Pintiv.tour.anchor(sendFeedbackButtonRef);      // the intro tour's first tip points at your button
 Pintiv.tour.show();                             // shows the pinning tips again
@@ -154,6 +162,30 @@ shake to open feedback) are set in pintiv's dashboard (App settings › Feedback
 triggers), as for native apps: see the
 [iOS](https://github.com/pintiv-sdk/pintiv-ios#feedback-experience) and
 [Android](https://github.com/pintiv-sdk/pintiv-android#feedback-experience) READMEs.
+
+### Choose when pintiv may ask
+
+pintiv shows a few things nobody opened: "Is this fixed for you?" (after a fix ships, to the person
+who reported the problem), the tip pointing at your feedback button, the screenshot feedback prompt
+and the "saved feedback sent" pill. Some screens shouldn't be interrupted, such as a purchase or
+onboarding screen. Hold them there, on iOS and Android alike (here with React Navigation's
+`useFocusEffect`; any screen's mount and unmount work too):
+
+```tsx
+useFocusEffect(
+  useCallback(() => {
+    Pintiv.setHoldsPrompts(true);               // the purchase screen is on show: pintiv shows nothing on its own
+    return () => Pintiv.setHoldsPrompts(false); // it's gone: a held "Is this fixed for you?" shows a second later
+  }, []),
+);
+```
+
+It's false by default and never kept: each launch starts at false. Set before `configure`, it holds
+from the start. While it's true, what the person opens still opens, the floating button stays,
+feedback and counts still go, and nothing is deleted; a card already open stays open. Only `true` or
+`false` is taken (anything else is ignored). pintiv also waits by itself, with no code, while the app
+shows a modal, a sheet or an alert, or the keyboard is up; `setHoldsPrompts` is the sure way to hold
+a paywall. It sets the native SDKs' `holdsPrompts`.
 
 ### Shake to open feedback in debug builds
 
@@ -237,6 +269,31 @@ Pintiv.setScreen('Checkout');                             // the screen on show,
 
 `excludeScreens` replaces the previous list, and keeps at most 100 names of at most 100 characters.
 
+### Modals
+
+On iOS and Android a `Modal` is a screen of its own in pin mode: it shows only its own pins, never those of the
+screen under it, and its "above" and "below" markers count only pins on the modal. An unnamed `Modal`
+is told apart by the outermost `testID` in its content, so two modals whose content has different
+`testID`s keep their own pins with no name.
+
+**Name your sheets so each keeps its own pins** (optional): only two modals with the same content (or
+with no `testID` in it) need a name. `<PintivModal>` is React Native's `Modal` with a `name`, given once
+the modal is on show; every other prop is `Modal`'s:
+
+```tsx
+import { PintivModal } from '@pintiv/react-native';
+
+<PintivModal name="Reviews" visible={open} animationType="slide" onRequestClose={close}>
+  <ReviewsSheet />
+</PintivModal>
+```
+
+On iOS the screen under it keeps its name, and gets it back once the modal closes. On Android the
+name is the screen's too while the modal shows (the Android SDK keeps one name for both), and
+`<PintivModal>` gives the screen back the name it had (the last `Pintiv.setScreen`, or React
+Navigation's) once it's rendered with `visible={false}`; a modal unmounted while on show doesn't, so
+keep it mounted and close it with `visible`.
+
 ## Pins that stick: give the views people comment on a `testID`
 
 When someone drops a pin, pintiv records what it points at, so the pin finds its view again when pin
@@ -303,8 +360,8 @@ URL, set in pintiv's dashboard, for example `com.example.app://pintiv-auth`: giv
 (`com.example.app`) to the Expo plugin as `returnUrlScheme`. Use a scheme of its own, not the
 Expo `scheme` your app already opens links with.
 
-In a bare React Native app, add the URL type to `ios/<App>/Info.plist` and (from the version with
-Android) the intent filter to `android/app/src/main/AndroidManifest.xml` yourself, as the
+In a bare React Native app, add the URL type to `ios/<App>/Info.plist` and the intent filter to
+`android/app/src/main/AndroidManifest.xml` yourself, as the
 [iOS](https://github.com/pintiv-sdk/pintiv-ios#sign-in-for-feedback-updates-the-callback-url-type) and
 [Android](https://github.com/pintiv-sdk/pintiv-android#sign-in-for-updates) READMEs show, and the
 [backup exclusion](https://github.com/pintiv-sdk/pintiv-android#keep-pintivs-file-out-of-backups).
@@ -341,7 +398,17 @@ safety). Read them in the iOS README's
 [Privacy](https://github.com/pintiv-sdk/pintiv-ios#privacy) and the Android README's
 [Privacy](https://github.com/pintiv-sdk/pintiv-android#privacy). This package adds no request, no
 file and no tracking of its own: it passes your calls to the native SDKs, and tells pintiv's server
-that the app uses the React Native SDK, and which version, beside the native SDK's own.
+that the app uses the React Native SDK, and which version, beside the native SDK's own (in the user
+agent and the settings requests' headers; nothing about the person or the device is added).
+
+- While someone is identified (`Pintiv.identify(token)`), their identity token, which holds your
+  user's ID (`sub`) and any name or email you put in it, goes with every request for the project's
+  settings, the daily check and "Is this fixed for you?"'s included, not only with their feedback,
+  pins and replies; and so does pintiv's sign-in session when the person signed in. Never with the
+  "Where users may get stuck" counts.
+- The token and the context are kept in memory only. What the SDKs keep on the device (the install
+  ID, feedback saved offline, an unsent comment for 24 hours, the emoji picker's last picks, …) is in
+  their "What the SDK keeps on the device" sections.
 
 ## Testing your app with Jest
 

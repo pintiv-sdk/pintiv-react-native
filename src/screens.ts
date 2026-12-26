@@ -8,6 +8,7 @@
  * A name is made of route names only (React Navigation's screen names, Expo Router's file routes
  * such as `/settings/[id]`), never a route's params, so no user data goes into it.
  */
+import { rememberScreen } from './screenState';
 import { useEffect, useRef } from 'react';
 import { callNative, debugWarn } from './native';
 
@@ -104,6 +105,7 @@ export function trackScreens(navigationRef: NavigationRefLike, options: PintivSc
     }
     if (name === last) return;
     last = name;
+    rememberScreen(name);
     callNative('setScreen', (m) => m.setScreen(name));
   };
   let unsubscribe: (() => void) | undefined;

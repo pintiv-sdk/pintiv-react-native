@@ -3,8 +3,8 @@
  * native code, or an app not rebuilt since the package was added), every call does nothing, and a
  * development bundle warns once. Every call is caught: nothing pintiv does throws into the app.
  *
- * This version is iOS only: on Android there is no native module to look for, so every call does
- * nothing there, with no warning (as `@pintiv/capacitor` does without its native plugin).
+ * iOS and Android both have their native halves (Android from the version after 0.1.0), so the module is
+ * looked up, and a missing one warned about, on both.
  */
 import { Platform } from 'react-native';
 import type { Spec } from './specs/NativePintiv';
@@ -22,13 +22,12 @@ export function isDevBundle(): boolean {
 }
 
 /**
- * Whether this version has its Android half (a native module in android/src/main). False: 0.1.0 is
- * iOS only, and its Android half comes in the next version. A test checks it agrees with
- * android/src/main.
+ * Whether this version has its Android half (a native module in android/src/main): true from
+ * the version after 0.1.0 (0.1.0 was iOS only). A test checks it agrees with android/src/main.
  */
-export const ANDROID_NATIVE_MODULE = false;
+export const ANDROID_NATIVE_MODULE = true;
 
-/** True on Android while this version has no Android half: no lookup, no module, no warning. */
+/** True on Android in a version without the Android half (never now): no lookup, no module, no warning. */
 export function isAndroidWithoutNative(): boolean {
   if (ANDROID_NATIVE_MODULE) return false;
   try {
@@ -41,7 +40,7 @@ export function isAndroidWithoutNative(): boolean {
 /**
  * Logs in development bundles only, and only fixed messages: never a value the app passed (a
  * token, a context value, a screen name), so nothing personal reaches the console. Never on
- * Android while this version has no Android half: pintiv does nothing there, so it says nothing.
+ * Android in a version without the Android half: pintiv would do nothing there, so it says nothing.
  */
 export function debugWarn(message: string): void {
   if (!isDevBundle() || isAndroidWithoutNative()) return;
@@ -62,8 +61,8 @@ let warnedMissing = false;
 let moduleOverride: Spec | null | undefined;
 
 /**
- * The native module, or null without it (warning once, in a development bundle). On Android, while
- * this version has no Android half, null at once and silently: nothing is missing there by mistake.
+ * The native module, or null without it (warning once, in a development bundle). On Android in a
+ * version without the Android half, null at once and silently: nothing is missing there by mistake.
  */
 export function nativeModule(): Spec | null {
   if (isAndroidWithoutNative()) return null;

@@ -9,7 +9,7 @@ export type PintivViewRef = { readonly current: unknown } | object | number | nu
 
 /**
  * The tag the native module resolves to the view, or -1 for none (or a ref that isn't mounted).
- * Without the native module (Expo Go, and Android in this iOS-only version) nothing is looked up:
+ * Without the native module (Expo Go) nothing is looked up:
  * `findNodeHandle` can log a React error in a development bundle (a class component in StrictMode),
  * and the tag would go nowhere.
  */
